@@ -1,4 +1,4 @@
-# Spark Standalone: one master, two workers, one submitter.
+# Spark Standalone: one master, three workers, one submitter and a history server.
 # Run from this folder: docker compose up -d --no-build --pull never
 x-spark: &spark
   image: apache/spark:4.0.3-python3
@@ -38,19 +38,48 @@ services:
     ports:
       - "127.0.0.1:8082:8081"
 
+  spark-worker-3:
+    <<: *spark
+    hostname: spark-worker-3
+    entrypoint: ["/opt/spark/bin/spark-class"]
+    command: ["org.apache.spark.deploy.worker.Worker", "--host", "spark-worker-3", "--cores", "1", "--memory", "1g", "--webui-port", "8081", "spark://spark-master:7077"]
+    depends_on: [spark-master]
+    volumes:
+      - ./data:/opt/course/data:ro
+      - ./output:/opt/course/output
+    ports:
+      - "127.0.0.1:8083:8081"
+
   spark-client:
     <<: *spark
     hostname: spark-client
     entrypoint: ["python3", "-u", "/opt/course/submit_service.py"]
     command: []
-    depends_on: [spark-master, spark-worker-1, spark-worker-2]
+    environment:
+      SPARK_PARTITIONS: "4"
+      SPARK_TOTAL_CORES: "3"
+    depends_on: [spark-master, spark-worker-1, spark-worker-2, spark-worker-3]
     volumes:
       - ./jobs:/opt/course/jobs:ro
       - ./submit_service.py:/opt/course/submit_service.py:ro
       - ./data:/opt/course/data:ro
       - ./output:/opt/course/output
+      - ./spark-events:/opt/course/spark-events
     ports:
       - "127.0.0.1:4040:4040"
+
+  spark-history:
+    <<: *spark
+    hostname: spark-history
+    entrypoint: ["/opt/spark/sbin/start-history-server.sh"]
+    command: []
+    environment:
+      SPARK_NO_DAEMONIZE: "true"
+      SPARK_HISTORY_OPTS: "-Dspark.history.fs.logDirectory=/opt/course/spark-events -Dspark.history.ui.port=18080"
+    volumes:
+      - ./spark-events:/opt/course/spark-events:ro
+    ports:
+      - "127.0.0.1:18080:18080"
 
   airflow:
     image: apache/airflow:3.4.0

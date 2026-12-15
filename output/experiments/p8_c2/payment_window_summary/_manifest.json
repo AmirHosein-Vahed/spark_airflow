@@ -1,0 +1,23 @@
+{
+  "run_id": "airflow-1c6e92dec59e",
+  "completed_at": "2026-12-15T13:25:42.745742+00:00",
+  "window_minutes": 5,
+  "partitions": 8,
+  "row_count": 138,
+  "window_count": 6,
+  "columns": [
+    "window_start",
+    "window_end",
+    "payment_currency",
+    "payment_format",
+    "transaction_count",
+    "total_amount_paid",
+    "transaction_share",
+    "amount_share"
+  ],
+  "source": "/opt/course/data/shrinked.csv",
+  "outputs": {
+    "parquet": "/opt/course/output/payment_window_summary",
+    "csv": "/opt/course/output/payment_window_summary_csv"
+  }
+}

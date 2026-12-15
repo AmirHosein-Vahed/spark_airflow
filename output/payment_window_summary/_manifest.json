@@ -1,0 +1,23 @@
+{
+  "run_id": "run-b7ff6b1ac0c8",
+  "completed_at": "2026-12-15T17:40:12.373404+00:00",
+  "window_minutes": 5,
+  "partitions": 4,
+  "row_count": 138,
+  "window_count": 6,
+  "columns": [
+    "window_start",
+    "window_end",
+    "payment_currency",
+    "payment_format",
+    "transaction_count",
+    "total_amount_paid",
+    "transaction_share",
+    "amount_share"
+  ],
+  "source": "/opt/course/data/shrinked.csv",
+  "outputs": {
+    "parquet": "/opt/course/output/payment_window_summary",
+    "csv": "/opt/course/output/payment_window_summary_csv"
+  }
+}

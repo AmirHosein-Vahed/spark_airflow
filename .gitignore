@@ -1,1 +1,4 @@
 data/*
+spark-events/*
+!spark-events/.gitkeep
+__pycache__
